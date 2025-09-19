@@ -1,49 +1,32 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include <windows.h>
+#include <filesystem>
 #include <fstream>
 #include "./src/app/processes/ProcessManagement.hpp"
 #include "./src/app/processes/Task.hpp"
 
 // Helper function to check if a path exists
 bool pathExists(const std::string& path) {
-    DWORD attributes = GetFileAttributesA(path.c_str());
-    return (attributes != INVALID_FILE_ATTRIBUTES);
+    return std::filesystem::exists(path);
 }
 
 // Helper function to check if a path is a directory
 bool isDirectory(const std::string& path) {
-    DWORD attributes = GetFileAttributesA(path.c_str());
-    return (attributes != INVALID_FILE_ATTRIBUTES) && (attributes & FILE_ATTRIBUTE_DIRECTORY);
+    return std::filesystem::is_directory(path);
 }
 
 // Helper function to recursively find all files in a directory
 void findFilesRecursively(const std::string& directory, std::vector<std::string>& files) {
-    WIN32_FIND_DATAA findFileData;
-    std::string searchPath = directory + "\\*";
-    HANDLE hFind = FindFirstFileA(searchPath.c_str(), &findFileData);
-    
-    if (hFind == INVALID_HANDLE_VALUE) {
-        return;
-    }
-    
-    do {
-        std::string fileName = findFileData.cFileName;
-        if (fileName != "." && fileName != "..") {
-            std::string fullPath = directory + "\\" + fileName;
-            
-            if (findFileData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
-                // Recursively search subdirectories
-                findFilesRecursively(fullPath, files);
-            } else {
-                // It's a regular file
-                files.push_back(fullPath);
+    try {
+        for (const auto& entry : std::filesystem::recursive_directory_iterator(directory)) {
+            if (entry.is_regular_file()) {
+                files.push_back(entry.path().string());
             }
         }
-    } while (FindNextFileA(hFind, &findFileData) != 0);
-    
-    FindClose(hFind);
+    } catch (const std::filesystem::filesystem_error& ex) {
+        std::cout << "Error accessing directory: " << ex.what() << std::endl;
+    }
 }
 
 int main(int argc, char* argv[]) {

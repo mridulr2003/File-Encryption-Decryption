@@ -1,6 +1,6 @@
 #include "Cryption.hpp"
 #include "../processes/Task.hpp"
-#include "../fileHandling/ReadEnv.cpp"
+#include "../fileHandling/ReadEnv.hpp"
 
 int executeCryption(const std::string& taskData) {
     Task task = Task::fromString(taskData);

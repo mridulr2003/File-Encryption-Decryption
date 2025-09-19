@@ -1,7 +1,5 @@
 #include <iostream>
 #include "ProcessManagement.hpp"
-#include <windows.h>
-#include <process.h>
 #include <cstring>
 #include "../encryptDecrypt/Cryption.hpp"
 
